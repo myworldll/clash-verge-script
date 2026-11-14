@@ -428,7 +428,7 @@ const rules = [
     "GEOIP,LAN,DIRECT,no-resolve",
     "GEOIP,CN,DIRECT,no-resolve",
     //漏网之鱼
-    "MATCH,UnMatched"
+    "MATCH,Unkown"
 ];
 // 代理组配置
 let proxyGroups = [
@@ -618,11 +618,11 @@ let proxyGroups = [
         "url": "https://www.xbox.com",
         "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/xbox.svg"
     }, {
-        "name": "UnMatched",
+        "name": "Unkown",
         "type": "select",
         "proxies": ["Adjust", "DIRECT"],
         "url": "https://www.xbox.com",
-        "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/fish.svg"
+        "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/unknown.svg"
     }
 ]
 // 程序入口

@@ -123,15 +123,44 @@ const User_Agent_lists = [
 ]
 // 国内DNS服务器
 const domesticNameservers = [
-    "https://dns.alidns.com/dns-query", // 阿里DoH
-    "https://doh.pub/dns-query" // 腾讯DoH
+    //**阿里DoH */
+    "https://223.5.5.5/dns-query",
+    "https://223.6.6.6/dns-query",
+    //**腾讯DoH */
+    "https://119.29.29.29/dns-query",
+    "https://119.28.28.28/dns-query",
+    //**百度 DNS */
+    "https://180.76.76.76/dns-query",
+    //**字节跳动 TrafficRoute DNS */
+    "https://180.184.2.2/dns-query",
+    "https://180.184.1.1/dns-query",
 ];
 // 国外DNS服务器
 const foreignNameservers = [
-    "https://208.67.222.222/dns-query", // OpenDNS
-    "https://77.88.8.8/dns-query", //YandexDNS
-    "https://1.1.1.1/dns-query", // CloudflareDNS
-    "https://8.8.4.4/dns-query", // GoogleDNS  
+    //**Google IPv4 DNS */
+    "https://8.8.8.8/dns-query",
+    "https://8.8.4.4/dns-query",
+    //**Cloudflare DNS */
+    "https://1.1.1.1/dns-query",
+    "https://1.0.0.1/dns-query",
+    //**Quad9 DNS */
+    "https://9.9.9.9/dns-query",
+    "https://149.112.112.112/dns-query",
+    "https://149.112.112.9/dns-query",
+    //**DNS.SB */
+    "https://45.11.45.11/dns-query",
+    "https://185.222.222.222/dns-query",
+    //**Cisco OpenDNS */
+    "https://208.67.220.222/dns-query",
+    "https://208.67.222.220/dns-query",
+    "https://208.67.220.220/dns-query",
+    "https://208.67.222.222/dns-query",
+    //**Yandex DNS */
+    "https://77.88.8.1/dns-query",
+    "https://77.88.8.8/dns-query",
+    //**AdGuard DNS */
+    "https://94.140.15.15/dns-query",
+    "https://94.140.14.14/dns-query",
 ];
 // DNS配置
 const dnsConfig = {
@@ -163,20 +192,19 @@ const dnsConfig = {
         // 微信快速登录检测失败
         "localhost.work.weixin.qq.com"
     ],
-    "use-hosts": false,
     "default-nameserver": ["223.5.5.5", "103.27.24.1"],//可修改成自己ISP的DNS
-    "nameserver-policy": {
-        "geosite:private,cn": domesticNameservers,
-        "geosite:gfw": foreignNameservers,
-        "cloudflare-ech.com": ["https://dns.alidns.com/dns-query"]
-    },
     "nameserver": domesticNameservers,
+    "nameserver-policy": {
+        "geosite:private": domesticNameservers,
+        "geosite:cn": domesticNameservers,
+        "geosite:gfw": foreignNameservers,
+    },
     "fallback": foreignNameservers,
+    "fallback-lazy-query": true,
     "fallback-filter": {
         "geoip": true,
         "geoip-code": 'CN',
         "ipcidr": ["240.0.0.0/4"],
-        "domain": ['+.google.com', '+.facebook.com', '+.youtube.com']
     },
     "proxy-server-nameserver": foreignNameservers,
     "direct-nameserver": domesticNameservers
@@ -280,25 +308,27 @@ const rules = [
     /**
      * 黑名单
      */
+    "DOMAIN-KEYWORD,pcdn,REJECT",
+    "DOMAIN-KEYWORD,stun,REJECT",
     //拒绝出口443端口的UDP
     "AND,((NETWORK,UDP),(DST-PORT,443)),REJECT",
     //拒绝激活联网
-    "DOMAIN-KEYWORD,adobe,REJECT",
-    "DOMAIN-KEYWORD,wolfram,REJECT",
-    "DOMAIN-KEYWORD,mathworks,REJECT",
-    "DOMAIN-KEYWORD,ibm,REJECT",
-    "DOMAIN-KEYWORD,clo3d,REJECT",
-    "DOMAIN-KEYWORD,marvelousdesigner,REJECT",
-    "DOMAIN-KEYWORD,autocad,REJECT",
-    "DOMAIN-KEYWORD,pixologic,REJECT",
-    "DOMAIN-KEYWORD,autodesk,REJECT",
-    "DOMAIN-KEYWORD,solidworks,REJECT",
-    "DOMAIN-KEYWORD,siemens,REJECT",
     "DOMAIN-KEYWORD,3ds,REJECT",
-    "DOMAIN-KEYWORD,staruml,REJECT",
-    "DOMAIN-KEYWORD,zbrush,REJECT",
+    "DOMAIN-KEYWORD,adobe,REJECT",
+    "DOMAIN-KEYWORD,autocad,REJECT",
+    "DOMAIN-KEYWORD,autodesk,REJECT",
+    "DOMAIN-KEYWORD,clo3d,REJECT",
+    "DOMAIN-KEYWORD,ibm,REJECT",
+    "DOMAIN-KEYWORD,marvelousdesigner,REJECT",
+    "DOMAIN-KEYWORD,mathworks,REJECT",
     "DOMAIN-KEYWORD,maxon,REJECT",
     "DOMAIN-KEYWORD,navicat,REJECT",
+    "DOMAIN-KEYWORD,pixologic,REJECT",
+    "DOMAIN-KEYWORD,siemens,REJECT",
+    "DOMAIN-KEYWORD,solidworks,REJECT",
+    "DOMAIN-KEYWORD,staruml,REJECT",
+    "DOMAIN-KEYWORD,wolfram,REJECT",
+    "DOMAIN-KEYWORD,zbrush,REJECT",
     /**
      * 自定义规则
      */
@@ -395,12 +425,10 @@ const rules = [
     //GFWList 域名列表
     "RULE-SET,gfw,Adjust",
     //直连大陆
-    "DOMAIN,clash.razord.top,DIRECT",
-    "DOMAIN,yacd.haishan.me,DIRECT",
     "GEOIP,LAN,DIRECT,no-resolve",
     "GEOIP,CN,DIRECT,no-resolve",
     //漏网之鱼
-    "MATCH,Adjust"
+    "MATCH,UnMatched"
 ];
 // 代理组配置
 let proxyGroups = [
@@ -589,6 +617,12 @@ let proxyGroups = [
         "proxies": ["Adjust", "DIRECT"],
         "url": "https://www.xbox.com",
         "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/xbox.svg"
+    }, {
+        "name": "UnMatched",
+        "type": "select",
+        "proxies": ["Adjust", "DIRECT"],
+        "url": "https://www.xbox.com",
+        "icon": "https://fastly.jsdelivr.net/gh/clash-verge-rev/clash-verge-rev.github.io@main/docs/assets/icons/fish.svg"
     }
 ]
 // 程序入口
@@ -615,7 +649,7 @@ function main(config) {
     config["proxies"] = config["proxies"].filter(item => {
         //过滤广告
         const x = item["name"].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        const a = x.match(/官网|官網|套餐|流量|异常|剩余|广告|廣告|机场|機場|网址|網址|公告|客服|群组|群組|频道|頻道/g) === null
+        const a = x.match(/官网|官網|套餐|流量|异常|剩余|广告|廣告|机场|機場|网址|網址|公告|客服|群组|群組|频道|頻道|官方/g) === null
         // 过滤非加密节点
         const type = item.type?.toLowerCase();
         const b = !unencryptedTypes.includes(type) || (type === "http" && item.tls === true);
@@ -674,7 +708,7 @@ function main(config) {
         if (tlsEnabled && !isReality) {
             proxy["ech-opts"] = {
                 enable: true,
-                "query-server-name": 'cloudflare-ech.com'
+                "query-server-name": 'cloudflare-ech.com',
             };
         }
     })

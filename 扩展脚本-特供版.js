@@ -626,20 +626,18 @@ let proxyGroups = [
     }
 ]
 //开启流量探测
-const sniffingConfig = {
-    "sniffer": {
-        "enable": true,
-        "override-destination": true,
-        "sniff": {
-            "HTTP": {
-                "ports": [80, 8080]
-            },
-            "TLS": {
-                "ports": [443]
-            },
-            "QUIC": {
-                "ports": [443]
-            }
+const snifferConfig = {
+    "enable": true,
+    "override-destination": true,
+    "sniff": {
+        "HTTP": {
+            "ports": [80, 8080]
+        },
+        "TLS": {
+            "ports": [443]
+        },
+        "QUIC": {
+            "ports": [443]
         }
     }
 }
@@ -649,7 +647,7 @@ function main(config) {
     const proxyProviderCount =
         typeof config?.["proxy-providers"] === "object" ? Object.keys(config["proxy-providers"]).length : 0;
     if (proxyCount === 0 && proxyProviderCount === 0) { throw new Error("配置文件中未找到任何代理"); }
-    config['sniffing'] = sniffingConfig;
+    config['sniffer'] = snifferConfig;
     config["geodata-mode"] = true;
     config["geox-url"] = {
         "geoip": "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/geoip.dat",
